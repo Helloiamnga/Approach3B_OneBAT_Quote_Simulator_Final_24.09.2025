@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise Usage License (OneBAT) – Quote Simulator</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f7fa; padding: 30px; }
+    .container { max-width: 800px; background: white; padding: 30px; margin: auto; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+    label { display: block; margin-top: 15px; font-weight: bold; }
+    input, select { width: 100%; padding: 10px; margin-top: 5px; border-radius: 5px; border: 1px solid #ccc; }
+    button { margin-top: 25px; width: 100%; padding: 12px; background: #2c3e50; color: white; border: none; border-radius: 5px; font-size: 16px; }
+    button:hover { background: #1a252f; cursor: pointer; }
+    .result { margin-top: 30px; padding: 20px; background-color: #eaf4ff; border-left: 5px solid #3498db; }
+    .note { font-size: 0.9em; color: #333; margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Enterprise Usage License (OneBAT) – Quote Simulator</h1>
+
+    <label># Standard License Markets</label>
+    <input type="number" id="standardMarkets" value="0">
+
+    <label># Enterprise License Markets</label>
+    <input type="number" id="enterpriseMarkets" value="0">
+
+    <label>Total Monthly Contacts</label>
+    <input type="number" id="monthlyContacts" value="1000000">
+
+    <label>Total Professionals (Promoters + Retail Staff)</label>
+    <input type="number" id="totalProfessionals" value="10000">
+
+    <label>Total PBI Admins</label>
+    <input type="number" id="totalAdmins" value="50">
+
+    <label>Gold Services (qty)</label>
+    <input type="number" id="goldQty" value="0">
+
+    <label>Platinum Services (qty)</label>
+    <input type="number" id="platinumQty" value="0">
+
+    <label>Gold Service Duration (months)</label>
+    <input type="number" id="goldDuration" value="4" min="4">
+
+    <label>Platinum Service Duration (months)</label>
+    <input type="number" id="platinumDuration" value="4" min="4">
+
+    <label>PO Duration (months)</label>
+    <input type="number" id="poDuration" value="12">
+
+    <label>Payment Terms</label>
+    <select id="paymentTerms">
+      <option value="monthly">Monthly</option>
+      <option value="quarterly">Quarterly</option>
+      <option value="semiannual">Semiannual</option>
+      <option value="annual">Annual</option>
+    </select>
+
+    <button onclick="calculateQuote()">Calculate Quote</button>
+    <div class="result" id="result"></div>
+    <div class="note">
+      * Enterprise licenses include integration module capabilities (SSO, CDP, Dynamic Events, Full Stack) and maintenance. One-off development costs not included.<br>
+      * Program set-up fees included in the service package. Activation required 2 months prior to program roll-out. Minimum 4-month duration.<br>
+      Version: 2025-09-24 12:45
+    </div>
+  </div>
+
+  <script>
+    function calculateQuote() {
+      const stdMarkets = parseInt(document.getElementById('standardMarkets').value);
+      const entMarkets = parseInt(document.getElementById('enterpriseMarkets').value);
+      const contacts = parseInt(document.getElementById('monthlyContacts').value);
+      const professionals = parseInt(document.getElementById('totalProfessionals').value);
+      const admins = parseInt(document.getElementById('totalAdmins').value);
+      const goldQty = parseInt(document.getElementById('goldQty').value);
+      const platinumQty = parseInt(document.getElementById('platinumQty').value);
+      const poDuration = parseInt(document.getElementById('poDuration').value);
+      const paymentTerms = document.getElementById('paymentTerms').value;
+
+      // License pricing
+      const stdLicensePrice = 5015 * 12;
+      const entLicensePrice = 8415 * 12;
+      let licenseCost = stdMarkets * stdLicensePrice + entMarkets * entLicensePrice;
+
+      // Volume Discount
+      let volumeDiscountRate = 0;
+      const totalMarkets = stdMarkets + entMarkets;
+      if (totalMarkets >= 20) volumeDiscountRate = 0.10;
+      else if (totalMarkets >= 13) volumeDiscountRate = 0.07;
+      else if (totalMarkets >= 6) volumeDiscountRate = 0.05;
+      else if (totalMarkets >= 1) volumeDiscountRate = 0.03;
+
+      // PO Duration Discount
+      let poDiscountRate = poDuration >= 12 ? 0.10 : 0;
+
+      // Payment Term Discount
+      let paymentDiscountRate = 0;
+      if (paymentTerms === 'quarterly') paymentDiscountRate = 0.03;
+      else if (paymentTerms === 'semiannual') paymentDiscountRate = 0.02;
+      else if (paymentTerms === 'annual') paymentDiscountRate = 0.05;
+
+      // Add-ons
+      const includedContacts = entMarkets * 150000 + stdMarkets * 100000;
+      const extraContacts = Math.max(0, contacts - includedContacts);
+      const extraContactCost = Math.ceil(extraContacts / 100000) * 680;
+
+      const includedPros = entMarkets * 500 + stdMarkets * 250;
+      const extraPros = Math.max(0, professionals - includedPros);
+      const extraProCost = Math.ceil(extraPros / 500) * 2125;
+
+      const includedAdmins = entMarkets * 10 + stdMarkets * 5;
+      const extraAdmins = Math.max(0, admins - includedAdmins);
+      const extraAdminCost = extraAdmins * 26;
+
+      // Services
+      const goldDuration = parseInt(document.getElementById("goldDuration").value);
+      const platinumDuration = parseInt(document.getElementById("platinumDuration").value);
+      const goldCost = goldQty * 2550 * goldDuration;
+      const platinumCost = platinumQty * 4250 * platinumDuration;
+      const serviceTotal = goldCost + platinumCost;
+
+      let serviceDiscountRate = 0;
+      const totalServices = goldQty + platinumQty;
+      if (totalServices >= 4) serviceDiscountRate = 0.30;
+      else if (totalServices === 3) serviceDiscountRate = 0.20;
+      else if (totalServices === 2) serviceDiscountRate = 0.10;
+
+      const serviceDiscount = serviceTotal * serviceDiscountRate;
+      const serviceNet = serviceTotal - serviceDiscount;
+
+      const addOns = extraContactCost + extraProCost + extraAdminCost;
+      const subtotal = licenseCost + addOns + serviceNet;
+
+      const poDiscount = subtotal * poDiscountRate;
+      const volumeDiscount = subtotal * volumeDiscountRate;
+      const paymentDiscount = subtotal * paymentDiscountRate;
+
+      const finalPrice = subtotal - poDiscount - volumeDiscount - paymentDiscount;
+
+      document.getElementById('result').innerHTML = `
+        <strong>License Cost:</strong> £${licenseCost.toLocaleString()}<br>
+        <strong>Add-ons:</strong><br>
+        <ul>
+          <li>Extra Contacts: £${extraContactCost.toLocaleString()} (Blocks of 100K @ £680)</li>
+          <li>Extra Professionals: £${extraProCost.toLocaleString()} (Blocks of 500 @ £2,125)</li>
+          <li>Extra Admins: £${extraAdminCost.toLocaleString()} (£26 each)</li>
+        </ul>
+        <strong>Service Total (Before Discount):</strong> £${serviceTotal.toLocaleString()}<br>
+        <ul>
+          <li>Gold x${goldQty}: £${goldCost.toLocaleString()}</li>
+          <li>Platinum x${platinumQty}: £${platinumCost.toLocaleString()}</li>
+        </ul>
+        <strong>Discounts:</strong><br>
+        <ul>
+          <li>Service Discount: £${serviceDiscount.toLocaleString()} (${(serviceDiscountRate * 100)}%)</li>
+          <li>PO Duration Discount (yearly): £${poDiscount.toLocaleString()} (${(poDiscountRate * 100)}%)</li>
+          <li>Volume Discount: £${volumeDiscount.toLocaleString()} (${(volumeDiscountRate * 100)}%)</li>
+          <li>Payment Terms Discount: £${paymentDiscount.toLocaleString()} (${(paymentDiscountRate * 100)}%)</li>
+        </ul>
+        <strong>Final Annual Price:</strong> <span style="font-size: 18px; color: green;">£${finalPrice.toLocaleString()}</span>
+      `;
+    }
+  </script>
+</body>
+</html>
